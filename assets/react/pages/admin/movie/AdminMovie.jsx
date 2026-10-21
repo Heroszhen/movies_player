@@ -110,7 +110,7 @@ const AdminMovie = () => {
   useEffect(() => {
     (async () => {
       if (route === reactLocation.pathname) {
-        await getMovies(page, keywords);
+        await getMovies(page, keywords, false, 'order[id]=desc');
       }
     })();
   }, [page, route, keywords]);

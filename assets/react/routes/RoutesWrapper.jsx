@@ -17,7 +17,7 @@ import { AdminCategory } from '../pages/admin/category/AdminCategory.jsx';
 import AdminConfig from '../pages/admin/config/AdminConfig.jsx';
 import NotFound from '../pages/notfound/NotFound.jsx';
 
-import AdminApp from '../pages/admin_v2/AdminApp.jsx';
+// import AdminApp from '../pages/admin_v2/AdminApp.jsx';
 
 const RoutesWrapper = (props) => {
   return (
