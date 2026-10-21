@@ -98,7 +98,7 @@ function App() {
           } finally {
             if (clonedResponse.status === 401 && reactLocation.pathname !== '/') navigate('/');
           }
-        } else if (reactLocation.pathname.includes('admin_v1/')) {
+        } else if (reactLocation.pathname.includes('admin/')) {
           setAlertDuration(500);
           setAlertSeverity('success');
           setAlertMessages('Envoyé');
@@ -215,10 +215,10 @@ function App() {
   return (
     <>
       {!reactLocation.pathname.includes('admin') && <Banner />}
-      {reactLocation.pathname.includes('admin_v1/') && isAdmin() && (
+      {reactLocation.pathname.includes('admin/') && isAdmin() && (
         <AdminHeader mainRef={mainRef} adminNavRef={adminNavRef} />
       )}
-      {reactLocation.pathname.includes('admin_v1/') && isAdmin() && (
+      {reactLocation.pathname.includes('admin/') && isAdmin() && (
         <AdminNav ref={adminNavRef} toggleAdminNav={toggleAdminNav} />
       )}
       <main ref={mainRef} onDoubleClick={(e) => clickOnPage(e)} className="min-vh-100">

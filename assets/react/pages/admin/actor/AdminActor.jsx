@@ -115,7 +115,9 @@ const AdminActor = () => {
         if (oldPhotoId) await deletePhoto(oldPhotoId);
       }
     }
-    handleClose();
+
+    if (actorIndex === null) handleClose();
+
     bc.postMessage({ data: 'actor' });
   };
 

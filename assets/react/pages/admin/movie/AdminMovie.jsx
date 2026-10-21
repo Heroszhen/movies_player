@@ -196,7 +196,7 @@ const AdminMovie = () => {
         if (oldPhotoId) await deletePhoto(oldPhotoId);
       }
     }
-    handleClose();
+    if (movieIndex === null) handleClose();
   };
 
   const alertDeleteMovie = (index) => {
