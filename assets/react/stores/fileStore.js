@@ -16,7 +16,7 @@ export const addFile = async (file, options = null) => {
     formData.append('imageFile', file);
     if (options !== null) {
       const keys = Object.keys(options);
-      keys.forEach((key) => formData.append(key, options[keys]));
+      keys.forEach((key) => formData.append(key, options[key]));
     }
 
     let response = await fetch(`/api/media_objects`, {
