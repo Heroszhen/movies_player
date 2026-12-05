@@ -10,7 +10,7 @@ import parse from 'html-react-parser';
 import { useLocation, useNavigate } from 'react-router-dom';
 import usePhotoModalStore, { setPhotosInModal } from './stores/photoModalStore';
 import useConfigStore from './stores/configStore';
-import { isEmpty } from './services/utils';
+import { isEmpty, logout } from './services/utils';
 import { useGoogleLogin } from '@react-oauth/google';
 
 import Banner from './components/banner/Banner';
@@ -98,7 +98,9 @@ function App() {
           } catch (e) {
             console.error('Error occurred:', e); // Log the error
           } finally {
-            if (clonedResponse.status === 401 && window.location.pathname !== '/') navigate('/');
+            if (clonedResponse.status === 401 && !String(url).includes('/api/auth')) {
+              logout();
+            }
           }
         } else if (window.location.pathname.includes('admin/')) {
           setAlertDuration(500);
