@@ -78,7 +78,13 @@ Encore
     // uncomment if you're having problems with a jQuery plugin
     //.autoProvidejQuery()
     .configureDefinePlugin(options => {
-        options['process.env'] = JSON.stringify(process.env);
+        const keys = ['APP_ENV', 'AWS_FILE_PREFIX', 'NAV_TITLE', 'SSE_ENABLED', 'GOOGLE_CLIENT_ID'];
+        const env = {};
+        for (let key in process.env) {
+            if (keys.includes(key)) env[key] = process.env[key];
+        }
+
+        options['process.env'] = JSON.stringify(env);
     })
     .addPlugin(new CopyPlugin({
         patterns: [
