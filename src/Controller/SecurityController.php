@@ -47,17 +47,20 @@ final class SecurityController extends AbstractController
 
         try {
             $response = $this->httpClient->request('POST', $_ENV['GOOGLE_USERINFO_URL'], [
-                'headers' => [
-                    'Authorization' => "Bearer {$content['access_token']}",
-                ],
+                'body' => ['access_token' => $content['access_token']],
             ]);
 
             if (200 !== $response->getStatusCode()) {
-                throw new \Exception('app_get_login_token: '.$response->getContent(false));
+                throw new \Exception('app_get_login_token: ' . $response->getContent(false));
             }
 
             $result = json_decode($response->getContent(), true, 512, JSON_THROW_ON_ERROR);
-            if (true !== $result['email_verified'] || empty($result['email'])) {
+
+            if (empty($result['email_verified']) || 'true' !== $result['email_verified'] || empty($result['email']) || empty($result['aud'])) {
+                throw new AccessDeniedHttpException('Access denied');
+            }
+
+            if ($result['aud'] !== $_ENV['GOOGLE_CLIENT_ID']) {
                 throw new AccessDeniedHttpException('Access denied');
             }
 
