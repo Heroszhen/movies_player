@@ -113,6 +113,7 @@ class Movie
      */
     #[ORM\ManyToMany(targetEntity: Actor::class, inversedBy: 'movies')]
     #[Groups(['movie:read', 'movie:write'])]
+    #[Assert\Count(min: 1)]
     private Collection $actors;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
