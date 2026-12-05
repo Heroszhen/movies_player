@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, createContext } from 'react';
 import './App.scss';
 import RoutesWrapper from './routes/RoutesWrapper';
 import useUserStore, { setLogin, getAuth, getUser, getPublicAuth, getGmailLoginToken } from './stores/userStore';
@@ -22,6 +22,8 @@ import PhotoModal from './components/photo_modal/PhotoModal';
 //admin
 import AdminNav from './components/admin_nav/AdminNav';
 import AdminHeader from './components/admin_header/AdminHeader';
+
+export const AppContext = createContext(null);
 
 function App() {
   const { user, login } = useUserStore();
@@ -96,9 +98,9 @@ function App() {
           } catch (e) {
             console.error('Error occurred:', e); // Log the error
           } finally {
-            if (clonedResponse.status === 401 && reactLocation.pathname !== '/') navigate('/');
+            if (clonedResponse.status === 401 && window.location.pathname !== '/') navigate('/');
           }
-        } else if (reactLocation.pathname.includes('admin/')) {
+        } else if (window.location.pathname.includes('admin/')) {
           setAlertDuration(500);
           setAlertSeverity('success');
           setAlertMessages('Envoyé');
@@ -212,19 +214,28 @@ function App() {
     return false;
   };
 
+  const showAlert = (message, type = 'success', duration = 500) => {
+    setAlertDuration(duration);
+    setAlertSeverity(type);
+    setAlertMessages(message);
+    setOpenAlert(true);
+  };
+
   return (
     <>
-      {!reactLocation.pathname.includes('admin') && <Banner />}
-      {reactLocation.pathname.includes('admin/') && isAdmin() && (
-        <AdminHeader mainRef={mainRef} adminNavRef={adminNavRef} />
-      )}
-      {reactLocation.pathname.includes('admin/') && isAdmin() && (
-        <AdminNav ref={adminNavRef} toggleAdminNav={toggleAdminNav} />
-      )}
-      <main ref={mainRef} onDoubleClick={(e) => clickOnPage(e)} className="min-vh-100">
-        <RoutesWrapper canQuery={canQuery} />
-      </main>
-      {!reactLocation.pathname.includes('admin') && <Footer />}
+      <AppContext.Provider value={{ showAlert }}>
+        {!reactLocation.pathname.includes('admin') && <Banner />}
+        {reactLocation.pathname.includes('admin/') && isAdmin() && (
+          <AdminHeader mainRef={mainRef} adminNavRef={adminNavRef} />
+        )}
+        {reactLocation.pathname.includes('admin/') && isAdmin() && (
+          <AdminNav ref={adminNavRef} toggleAdminNav={toggleAdminNav} />
+        )}
+        <main ref={mainRef} onDoubleClick={(e) => clickOnPage(e)} className="min-vh-100">
+          <RoutesWrapper canQuery={canQuery} />
+        </main>
+        {!reactLocation.pathname.includes('admin') && <Footer />}
+      </AppContext.Provider>
 
       <div
         className="modal fade"

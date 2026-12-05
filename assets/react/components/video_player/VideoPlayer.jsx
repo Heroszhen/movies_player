@@ -1,13 +1,15 @@
-import { useRef } from 'react';
+import { useContext, useRef } from 'react';
 import './VideoPlayer.scss';
 import parse from 'html-react-parser';
 import moment from 'moment';
 import { useNavigate, NavLink } from 'react-router-dom';
 import RedditVideoPlayer from '../reddit_video_player/redditVideoPlayer';
+import { AppContext } from '../../App';
 
 const VideoPlayer = (props) => {
   const navigate = useNavigate();
   const wrapVideoRef = useRef(null);
+  const { showAlert } = useContext(AppContext);
 
   const setFullScreen = () => {
     const video = wrapVideoRef.current.querySelector('iframe') ?? wrapVideoRef.current.querySelector('video');
@@ -34,6 +36,12 @@ const VideoPlayer = (props) => {
     }
 
     const link = props.video.link;
+
+    if (link.startsWith('file:///')) {
+      navigator.clipboard.writeText(link);
+      showAlert('Url copiée', 'success', 3000);
+      return;
+    }
 
     if (!link.includes('src=')) {
       window.open(link, '_blank');
