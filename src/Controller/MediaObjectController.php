@@ -47,7 +47,7 @@ class MediaObjectController extends AbstractController
                 $violations[] = [
                     'propertyPath' => $error->getPropertyPath(),
                     'message' => $error->getMessage(),
-                    'codez' => $error->getCode(),
+                    'code' => $error->getCode(),
                 ];
             }
 
@@ -67,9 +67,8 @@ class MediaObjectController extends AbstractController
         $this->entityManager->persist($mediaObject);
         $this->entityManager->flush();
 
-        $serialized = $this->serializer->serialize($mediaObject, 'json', ['groups ' => ['media_object:read']]);
+        $serialized = $this->serializer->serialize($mediaObject, 'json', ['groups' => ['media_object:read']]);
         $serialized = json_decode($serialized, true);
-        unset($serialized['imageFile']);
 
         return $this->json(
             array_merge([
