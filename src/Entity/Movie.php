@@ -34,7 +34,12 @@ use Symfony\Component\Validator\Constraints as Assert;
             name: 'get_movies_by_categories',
             uriTemplate: '/movies/by-categories',
             provider: GetMoviesByCategoryState::class,
-            normalizationContext: ['groups' => 'movie:poster']
+            normalizationContext: ['groups' => 'movie:poster'],
+            parameters: [
+                'page' => new QueryParameter(schema: ['type' => 'integer', 'minimum' => 1]),
+                'keywords' => new QueryParameter(schema: ['type' => 'string']),
+                'categories' => new QueryParameter(schema: ['type' => 'array', 'items' => ['type' => 'integer']]),
+            ],
         ),
         new GetCollection(
             paginationEnabled: true,
