@@ -35,16 +35,16 @@ class ApiController extends AbstractController
     #[Route('/counts', name: 'app_counts')]
     public function index(): Response
     {
-        $movies = $this->entityManager->getRepository(Movie::class)->findAll();
-        $actors = $this->entityManager->getRepository(Actor::class)->findAll();
-        $users = $this->entityManager->getRepository(User::class)->findAll();
+        $movies = $this->entityManager->getRepository(Movie::class)->count();
+        $actors = $this->entityManager->getRepository(Actor::class)->count();
+        $users = $this->entityManager->getRepository(User::class)->count();
 
         return $this->json([
             'status' => Response::HTTP_OK,
             'data' => [
-                'movies' => count($movies),
-                'actors' => count($actors),
-                'users' => count($users),
+                'movies' => $movies,
+                'actors' => $actors,
+                'users' => $users,
             ],
         ], Response::HTTP_OK);
     }

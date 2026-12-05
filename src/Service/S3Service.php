@@ -17,7 +17,7 @@ class S3Service
         private readonly LoggerInterface $logger,
     ) {
         $this->s3Client = new S3Client([
-            'region' => 'eu-west-3',
+            'region' => $_ENV['AWS_REGION'],
             'version' => 'latest',
             'credentials' => [
                 'key' => $_ENV['AWS_KEY'],
