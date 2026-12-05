@@ -19,7 +19,7 @@ class GetMoviesByCategoryState implements ProviderInterface
     public function provide(Operation $operation, array $uriVariables = [], array $context = []): Paginator
     {
         $filters = $context['filters'] ?? [];
-        $page = $filters['page'] ? (int) $filters['page'] : 1;
+        $page = (int) ($filters['page'] ?? 1);
         $keywords = $filters['keywords'] ?? null;
 
         $qb = $this->movieRepository->getMoviesByCategories($filters['categories'] ?? [], $keywords, $page);
