@@ -7,13 +7,15 @@ namespace App\Service;
 use Aws\Result;
 use Aws\S3\Exception\S3Exception;
 use Aws\S3\S3Client;
+use Psr\Log\LoggerInterface;
 
 class S3Service
 {
     private S3Client $s3Client;
 
-    public function __construct()
-    {
+    public function __construct(
+        private readonly LoggerInterface $logger,
+    ) {
         $this->s3Client = new S3Client([
             'region' => 'eu-west-3',
             'version' => 'latest',
@@ -29,11 +31,12 @@ class S3Service
         try {
             return $this->s3Client->putObject([
                 'Bucket' => $_ENV['AWS_BUCKET'],
-                'Key' => $_ENV['AWS_ROOT'].'/'.$fileName,
+                'Key' => $_ENV['AWS_ROOT'] . '/' . $fileName,
                 'Body' => fopen($filePath, 'r'),
                 'ACL' => 'public-read',
             ]);
         } catch (S3Exception $e) {
+            $this->logger->error('S3Service sendFile', [$fileName, $e->getAwsErrorMessage() ?? $e->__toString()]);
         }
 
         return null;
@@ -44,9 +47,10 @@ class S3Service
         try {
             return $this->s3Client->deleteObject([
                 'Bucket' => $_ENV['AWS_BUCKET'],
-                'Key' => $_ENV['AWS_ROOT'].'/'.$fileName,
+                'Key' => $_ENV['AWS_ROOT'] . '/' . $fileName,
             ]);
         } catch (S3Exception $e) {
+            $this->logger->error('S3Service deleteFile', [$fileName, $e->getAwsErrorMessage() ?? $e->__toString()]);
         }
 
         return null;
