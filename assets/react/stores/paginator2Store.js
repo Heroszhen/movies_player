@@ -9,7 +9,7 @@ export const getPaginator2Stores = (id) => {
       id,
       create((set) => ({
         ...content,
-        resetPaginator: () => set((state) => ({ ...state, content })),
+        resetPaginator: () => set((state) => ({ ...state, ...content })),
         setPage: (page) => set((state) => ({ ...state, page: page })),
         setKeywords: (keywords) => set((state) => ({ ...state, keywords: keywords })),
         setTotal: (total) => set((state) => ({ ...state, total: total })),

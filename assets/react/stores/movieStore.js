@@ -38,8 +38,9 @@ const useMovieStore = create((set, get) => ({
     const url = needPoster === true ? '/api/movies/poster' : '/api/movies';
     try {
       const newQuery = query === null ? '' : '&' + query;
-      const titleResponse = await fetchMovies(url, page, `&title=${keywords}${newQuery}`);
-      const actorNameResponse = await fetchMovies(url, page, `&actors.name=${keywords}${newQuery}`);
+      const encodedKeywords = encodeURIComponent(keywords);
+      const titleResponse = await fetchMovies(url, page, `&title=${encodedKeywords}${newQuery}`);
+      const actorNameResponse = await fetchMovies(url, page, `&actors.name=${encodedKeywords}${newQuery}`);
       const movies = cleanArrayObjects([...titleResponse['hydra:member'], ...actorNameResponse['hydra:member']], 'id');
       set((state) => ({
         ...state,

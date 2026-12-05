@@ -89,7 +89,10 @@ const Category = () => {
       store = JSON.parse(store);
       if (store.id === (id ?? -1)) {
         if (store.indexes) newIndexes = [...newIndexes, ...store.indexes];
-        if (store.keywords) setKeywords(keywords);
+        if (store.keywords) {
+          setKeywords(store.keywords);
+          if (searchRef.current) searchRef.current.value = store.keywords;
+        }
         if (store.page) newPage = store.page;
         setScrollTop(store.scrollTop ?? 0);
       }

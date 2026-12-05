@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import useLoaderStore from './stores/loaderStore';
 import { Alert, Snackbar } from '@mui/material';
 import parse from 'html-react-parser';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import usePhotoModalStore, { setPhotosInModal } from './stores/photoModalStore';
 import useConfigStore from './stores/configStore';
 import { isEmpty, logout } from './services/utils';
@@ -47,7 +47,6 @@ function App() {
     horizontal: 'right',
   };
   const reactLocation = useLocation();
-  const navigate = useNavigate();
   const mainRef = useRef(null);
   const adminNavRef = useRef(null);
   const [precRoute, setPrecRoute] = useState(null);
@@ -69,21 +68,20 @@ function App() {
   useEffect(() => {
     (async () => {
       window.fetch = async (...args) => {
-        if (!reactLocation.pathname.includes('/admin/')) setLoader(true);
+        if (!window.location.pathname.includes('/admin/')) setLoader(true);
 
         const [url, options = {}] = args;
         if (options.method?.toLowerCase() === 'patch') {
           options.headers['Content-Type'] = 'application/merge-patch+json';
         }
-        const response = await originalFetch.apply(this, [url, options]);
 
-        setLoader(false);
-
-        const clonedResponse = response.clone();
-        if (clonedResponse.ok === false) {
-          setAlertDuration(5000);
-          setAlertSeverity('error');
-          try {
+        let response, clonedResponse;
+        try {
+          response = await originalFetch.apply(this, [url, options]);
+          clonedResponse = response.clone();
+          if (clonedResponse.ok === false) {
+            setAlertDuration(5000);
+            setAlertSeverity('error');
             const jsonResponse = await clonedResponse.json();
             let msg = '';
             if (jsonResponse.message) msg += jsonResponse.message + '<br>';
@@ -95,18 +93,19 @@ function App() {
             if (jsonResponse['hydra:description']) msg += jsonResponse['hydra:description'] + '<br>';
             setAlertMessages(msg);
             setOpenAlert(true);
-          } catch (e) {
-            console.error('Error occurred:', e); // Log the error
-          } finally {
-            if (clonedResponse.status === 401 && !String(url).includes('/api/auth')) {
-              logout();
-            }
+          } else if (window.location.pathname.includes('admin/')) {
+            setAlertDuration(500);
+            setAlertSeverity('success');
+            setAlertMessages('Envoyé');
+            setOpenAlert(true);
           }
-        } else if (window.location.pathname.includes('admin/')) {
-          setAlertDuration(500);
-          setAlertSeverity('success');
-          setAlertMessages('Envoyé');
-          setOpenAlert(true);
+        } catch (e) {
+          console.error('Error occurred:', e); // Log the error
+        } finally {
+          setLoader(false);
+          if (clonedResponse?.status === 401 && !String(url).includes('/api/auth')) {
+            logout();
+          }
         }
         return response;
       };

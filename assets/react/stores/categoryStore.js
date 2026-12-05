@@ -5,7 +5,7 @@ import { setTotal } from './paginatorStore';
 const useCategoryStore = create((set, get) => ({
   categories: [],
   getCategories: async (page = 1, keywords = '', order = null) => {
-    let url = `/api/categories?page=${page}&name=${keywords}`;
+    let url = `/api/categories?page=${page}&name=${encodeURIComponent(keywords)}`;
     if (order !== null) url += '&' + order;
     try {
       const response = await fetch(url, {
