@@ -17,13 +17,13 @@ use App\Controller\Action\GetUserByToken;
 use App\Repository\UserRepository;
 use App\Traits\TimestampableTrait;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Serializer\Annotation\Groups;
 use Symfony\Component\Validator\Constraints as Assert;
 
 #[ORM\Entity(repositoryClass: UserRepository::class)]
-#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
 #[ApiResource(
     normalizationContext: ['groups' => ['user:read']],
     denormalizationContext: ['groups' => ['user:write']],
@@ -39,15 +39,15 @@ use Symfony\Component\Validator\Constraints as Assert;
             security: "is_granted('ROLE_ADMIN')",
             order: ['id' => 'DESC']
         ),
-        new Get(security: "is_granted('ROLE_ADMIN') or object == user"),
+        new Get(security: "is_granted('ROLE_ADMIN')"),
         new Post(security: "is_granted('ROLE_ADMIN')"),
-        new Patch(security: "is_granted('ROLE_ADMIN') or object == user"),
+        new Patch(security: "is_granted('ROLE_ADMIN')"),
         new Patch(
             name: 'editUserPassword',
             uriTemplate: '/users/{id}/password',
             requirements: ['id' => '\d+'],
             controller: EditUserPassword::class,
-            security: "is_granted('ROLE_ADMIN') or object == user",
+            security: "is_granted('ROLE_ADMIN')",
             denormalizationContext: ['groups' => 'user:password:write'],
             validationContext: ['groups' => ['user:password:write']]
         ),
@@ -55,6 +55,11 @@ use Symfony\Component\Validator\Constraints as Assert;
     ]
 )]
 #[ApiFilter(OrderFilter::class, properties: ['id', 'email'])]
+#[ORM\UniqueConstraint(name: 'UNIQ_IDENTIFIER_EMAIL', fields: ['email'])]
+#[UniqueEntity(
+    fields: ['email'],
+    message: 'E-mail already used.',
+)]
 class User implements UserInterface, PasswordAuthenticatedUserInterface
 {
     use TimestampableTrait;

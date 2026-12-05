@@ -89,7 +89,7 @@ const Nav = () => {
                 </NavLink>
               </li>
             )}
-            {user?.roles.includes('ROLE_ADMIN') && (
+            {user?.roles?.includes('ROLE_ADMIN') && (
               <li className="nav-item">
                 <NavLink to="/admin/videos" className={({ isActive }) => getRouteClassNames(isActive)}>
                   Admin
